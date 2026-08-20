@@ -1,0 +1,49 @@
+RICHELLE'S EDUCATIONAL CONTENT - HISTORY AND EXPLANATION OF MACHINE LEARNING
+(Placeholder - replace with real content from Richelle's website)
+
+WHAT IS ARTIFICIAL INTELLIGENCE?
+Artificial Intelligence (AI) refers to computer systems that can perform tasks that would normally require human intelligence. These tasks include recognising patterns, making decisions, understanding language, and learning from experience.
+
+WHAT IS MACHINE LEARNING?
+Machine learning is a branch of AI where computers learn from data rather than being explicitly programmed with rules. Instead of a programmer writing "if GSR is high, the person is stressed", a machine learning model looks at thousands of examples of physiological data labelled "stressed" or "not stressed" and figures out the patterns itself.
+
+A BRIEF HISTORY OF MACHINE LEARNING:
+- 1950s: Alan Turing proposes the Turing Test. Early AI researchers try to hard-code intelligence using rules.
+- 1960s-70s: First neural networks created but limited by computing power.
+- 1980s: Backpropagation algorithm developed, allowing neural networks to learn more effectively.
+- 1990s: Support Vector Machines and decision trees become popular. Machine learning becomes more practical.
+- 2006: Geoffrey Hinton's work on deep learning revives interest in neural networks.
+- 2012: Deep learning achieves breakthrough results in image recognition (ImageNet competition).
+- 2017: The Transformer architecture is introduced, which underpins modern language models.
+- 2020s: Large Language Models (GPT, Claude, Gemini) become widely available.
+
+WHAT IS A NEURAL NETWORK?
+A neural network is a system loosely inspired by the human brain. It consists of layers of connected nodes (like neurons). Data goes in at one end, passes through the layers where it is transformed and weighted, and a prediction comes out the other end. The network learns by adjusting the weights of these connections based on how wrong its predictions are.
+
+WHAT IS A CLASSIFIER?
+A classifier is a type of machine learning model that takes input data and assigns it to one of several categories. For example, Temmy's wearable uses a classifier that takes physiological sensor readings as input and outputs either "stressed" or "not stressed".
+
+HOW DOES A CLASSIFIER LEARN?
+1. Training data: The model is shown many examples of sensor readings labelled with the correct stress state.
+2. Learning: The model adjusts its internal parameters to minimise prediction errors across the training data.
+3. Testing: The model is evaluated on new data it has never seen to check how well it generalises.
+4. Deployment: The trained model is embedded in the device and makes real-time predictions.
+
+WHAT ARE FEATURE WEIGHTS?
+When a model makes a prediction, different input variables (features) contribute differently to the outcome. Feature weights tell you how much each sensor reading influenced the final decision. For example, if GSR has a weight of 0.6, it contributed 60% to the stress prediction.
+
+WHAT IS CONFIDENCE / PROBABILITY?
+When a classifier makes a prediction, it also outputs a confidence score between 0 and 1. A score of 0.87 means the model is 87% confident in its prediction. A score closer to 0.5 means the model is uncertain.
+
+WHAT IS A LARGE LANGUAGE MODEL (LLM)?
+A Large Language Model is a type of AI trained on vast amounts of text data. It learns patterns in language and can generate coherent, contextually relevant text responses. Examples include Claude (Anthropic), GPT-4 (OpenAI), and Gemini (Google). LLMs are trained using the Transformer architecture and learn by predicting the next word in a sequence.
+
+WHAT IS RAG (RETRIEVAL AUGMENTED GENERATION)?
+RAG is a technique where an LLM is given access to a database of specific documents before answering a question. Rather than relying only on what it learned during training, the model retrieves relevant information from the database and uses it to generate a more accurate, grounded answer. This means the model can answer questions about specific topics - like Temmy's wearable - that it was not originally trained on.
+
+WHAT ARE THE LIMITATIONS OF AI?
+- AI models can be wrong, even when confident
+- Models trained on biased data can produce biased outputs
+- AI cannot fully understand context the way humans can
+- AI systems can fail in unexpected ways when given unusual inputs
+- AI is a tool, not a decision-maker - human oversight remains important

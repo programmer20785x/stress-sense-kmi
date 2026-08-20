@@ -1,0 +1,49 @@
+TEMMY'S WEARABLE DEVICE - STRESS SENSING AND CLASSIFICATION
+(Placeholder - replace with real content from Temmy)
+
+WHAT THE DEVICE IS:
+The wearable is a physiological multisensor device built on an ESP32 microcontroller. It detects stress and anxiety in real time by reading signals from the human body.
+
+SENSORS USED:
+- PPG (Photoplethysmography): measures heart rate and heart rate variability (HRV) by shining light through the skin and detecting blood flow changes
+- GSR (Galvanic Skin Response): measures electrical conductivity of the skin, which increases when a person sweats due to stress
+- Motion sensors (accelerometer/gyroscope): captures movement data to filter out motion artifacts and provide context
+
+HOW THE BASELINE WORKS:
+The device spends the first week learning what "normal" looks like for each individual user. It records physiological data across different times of day and activity levels to build a personalised baseline. This means "elevated stress" is defined uniquely per person, not against a population average.
+
+HOW STRESS IS CLASSIFIED:
+The on-board AI classifier compares incoming sensor readings against the user's personal baseline. It outputs:
+- A stress prediction (stressed / not stressed)
+- A confidence score (how certain the model is, expressed as a probability between 0 and 1)
+- Feature weights (which sensor contributed most to the decision - e.g. GSR contributed 60%, HRV contributed 30%, motion 10%)
+- Explanation data showing which readings were elevated compared to baseline
+
+EXAMPLE OUTPUT (JSON format sent to Azure):
+{
+  "user_id": "user_001",
+  "timestamp": "2026-07-10T14:32:00",
+  "stress_prediction": "stressed",
+  "confidence": 0.87,
+  "feature_weights": {
+    "GSR": 0.60,
+    "HRV": 0.30,
+    "motion": 0.10
+  },
+  "baseline_deviations": {
+    "GSR": "+2.3 standard deviations above baseline",
+    "HRV": "-18ms below baseline average"
+  }
+}
+
+WHAT ELEVATED GSR MEANS:
+Galvanic skin response increases when the body's sympathetic nervous system activates - the "fight or flight" response. Elevated GSR above a person's baseline suggests emotional or physiological stress.
+
+WHAT ELEVATED HRV MEANS:
+Heart rate variability refers to the variation in time between heartbeats. Lower HRV (less variation) is associated with stress, fatigue, and anxiety. Higher HRV generally indicates relaxation and recovery.
+
+LIMITATIONS OF THE DEVICE:
+- The one-week baseline period means the device is not fully accurate in the first week
+- Physical exercise can cause elevated readings that are not stress-related (motion sensors help filter this)
+- The device is a research prototype and not a medical device
+- Individual physiological differences mean the classifier may have different accuracy across users
