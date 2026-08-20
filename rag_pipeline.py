@@ -1,19 +1,25 @@
 """
-KMi RAG Pipeline - lightweight version for Render free tier
-Uses chromadb's default embedding function which is much lighter than sentence-transformers.
+KMi RAG Pipeline - zero download version for Render free tier
+Uses TF-IDF keyword search instead of neural embeddings.
+No model downloads, minimal memory usage.
 """
 
 import os
+import json
+import math
 from langchain_community.document_loaders import TextLoader, DirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-import chromadb
-from chromadb.utils import embedding_functions
 
 DOCUMENTS_DIR = "./documents"
-CHROMA_DIR = "./chroma_db"
+DB_PATH = "./simple_db.json"
 CHUNK_SIZE = 500
 CHUNK_OVERLAP = 50
-COLLECTION_NAME = "kmi_docs"
+
+
+def tokenize(text):
+    """Simple tokenizer - lowercase and split on non-alphanumeric."""
+    import re
+    return re.findall(r'[a-z0-9]+', text.lower())
 
 
 def build_knowledge_base():
@@ -27,7 +33,6 @@ def build_knowledge_base():
     docs = loader.load()
     print(f"  Loaded {len(docs)} document(s).")
 
-    print("Splitting into chunks...")
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=CHUNK_SIZE,
         chunk_overlap=CHUNK_OVERLAP
@@ -35,44 +40,71 @@ def build_knowledge_base():
     chunks = splitter.split_documents(docs)
     print(f"  Created {len(chunks)} chunks.")
 
-    ef = embedding_functions.DefaultEmbeddingFunction()
-    client = chromadb.PersistentClient(path=CHROMA_DIR)
+    # Build TF-IDF index
+    corpus = []
+    for chunk in chunks:
+        source = os.path.basename(chunk.metadata.get("source", "unknown"))
+        corpus.append({
+            "content": chunk.page_content,
+            "source": source,
+            "tokens": tokenize(chunk.page_content)
+        })
 
-    try:
-        client.delete_collection(COLLECTION_NAME)
-    except Exception:
-        pass
+    # Compute IDF
+    N = len(corpus)
+    df = {}
+    for doc in corpus:
+        for token in set(doc["tokens"]):
+            df[token] = df.get(token, 0) + 1
+    idf = {token: math.log(N / (freq + 1)) for token, freq in df.items()}
 
-    collection = client.create_collection(
-        name=COLLECTION_NAME,
-        embedding_function=ef
-    )
+    db = {"corpus": corpus, "idf": idf}
+    with open(DB_PATH, "w") as f:
+        json.dump(db, f)
 
-    documents = [chunk.page_content for chunk in chunks]
-    metadatas = [chunk.metadata for chunk in chunks]
-    ids = [f"chunk_{i}" for i in range(len(chunks))]
-
-    collection.add(documents=documents, metadatas=metadatas, ids=ids)
-
-    print(f"  Saved to {CHROMA_DIR}")
+    print(f"  Saved to {DB_PATH}")
     print("Knowledge base built successfully.")
-    return collection
+    return db
 
 
 def load_knowledge_base():
-    ef = embedding_functions.DefaultEmbeddingFunction()
-    client = chromadb.PersistentClient(path=CHROMA_DIR)
-    collection = client.get_collection(name=COLLECTION_NAME, embedding_function=ef)
-    return collection
+    with open(DB_PATH, "r") as f:
+        return json.load(f)
 
 
-def similarity_search(collection, query, k=4):
-    results = collection.query(query_texts=[query], n_results=k)
-    docs = []
-    for i, doc in enumerate(results["documents"][0]):
-        metadata = results["metadatas"][0][i] if results["metadatas"] else {}
-        docs.append({"content": doc, "metadata": metadata})
-    return docs
+def similarity_search(db, query, k=4):
+    """TF-IDF similarity search."""
+    query_tokens = tokenize(query)
+    idf = db["idf"]
+    corpus = db["corpus"]
+
+    scores = []
+    for i, doc in enumerate(corpus):
+        doc_tokens = doc["tokens"]
+        doc_len = len(doc_tokens)
+        if doc_len == 0:
+            scores.append(0)
+            continue
+
+        tf = {}
+        for token in doc_tokens:
+            tf[token] = tf.get(token, 0) + 1
+
+        score = 0
+        for token in query_tokens:
+            if token in tf:
+                score += (tf[token] / doc_len) * idf.get(token, 0)
+        scores.append(score)
+
+    # Get top k
+    ranked = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)[:k]
+    results = []
+    for idx, score in ranked:
+        results.append({
+            "content": corpus[idx]["content"],
+            "metadata": {"source": corpus[idx]["source"]}
+        })
+    return results
 
 
 if __name__ == "__main__":

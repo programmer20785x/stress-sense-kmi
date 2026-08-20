@@ -3,5 +3,4 @@ groq
 langchain
 langchain-community
 langchain-text-splitters
-chromadb
 gunicorn
