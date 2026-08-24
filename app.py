@@ -1,11 +1,15 @@
 """
-KMi Stress-Sense Web App - lightweight version for Render free tier
+KMi Stress-Sense Web App
+Flask server serving the chat interface and handling RAG queries.
+Now integrated with Azure IoT for live wearable readings, with automatic
+fallback to simulated data if live data isn't available yet.
 """
 
 import os
 from flask import Flask, render_template, request, jsonify
 from groq import Groq
 from rag_pipeline import load_knowledge_base, similarity_search
+from azure_integration import get_reading
 
 app = Flask(__name__)
 
@@ -45,23 +49,11 @@ If a question is clearly unrelated, respond with:
 conversation_history = []
 
 
-def get_simulated_reading():
-    return {
-        "stress_prediction": "stressed",
-        "confidence": 87,
-        "sensors": [
-            {"name": "Skin Conductivity (GSR)", "contribution": 60, "deviation": "+2.3 SD above baseline"},
-            {"name": "Heart Rate Variability (HRV)", "contribution": 30, "deviation": "-18ms below average"},
-            {"name": "Motion", "contribution": 10, "deviation": "Within normal range"},
-        ]
-    }
-
-
 @app.route("/")
 def index():
     global conversation_history
     conversation_history = []
-    reading = get_simulated_reading()
+    reading = get_reading()
     return render_template("index.html", reading=reading)
 
 
@@ -105,6 +97,12 @@ Answer using the retrieved information above. If not covered, say so honestly.""
     conversation_history.append({"role": "assistant", "content": assistant_message})
 
     return jsonify({"response": assistant_message, "sources": sources})
+
+
+@app.route("/reading")
+def reading():
+    """Endpoint to fetch just the latest wearable reading (for polling/refresh)."""
+    return jsonify(get_reading())
 
 
 if __name__ == "__main__":
