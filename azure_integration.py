@@ -96,7 +96,7 @@ def get_live_reading(device_id=None, user_id=None):
 
         # Confirmed from /docs "Authorize" dialog: header name is X-API-Key
         headers = {
-            "X-API-Key": AZURE_API_KEY
+            "x-api-key": AZURE_API_KEY
         }
 
         response = requests.get(

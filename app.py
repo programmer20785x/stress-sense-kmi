@@ -1,8 +1,8 @@
 """
 KMi Stress-Sense Web App
 Flask server serving the chat interface and handling RAG queries.
-Now integrated with Azure IoT for live wearable readings, with automatic
-fallback to simulated data if live data isn't available yet.
+Integrated with Azure IoT for live wearable readings, with automatic
+fallback to simulated data if live data is not available yet.
 """
 
 import os
@@ -46,14 +46,40 @@ If a question is clearly unrelated, respond with:
 "I can only answer questions about the Stress-Sense wearable and the AI concepts behind it. Try asking something like 'why does the band think I am stressed?' or 'what is GSR?'"
 """
 
+SIMULATED_READING = {
+    "stress_prediction": "stressed",
+    "confidence": 87,
+    "sensors": [
+        {"name": "Skin Conductivity (GSR)", "contribution": 60, "deviation": "+2.3 SD above baseline"},
+        {"name": "Heart Rate Variability (HRV)", "contribution": 30, "deviation": "-18ms below average"},
+        {"name": "Motion", "contribution": 10, "deviation": "Within normal range"},
+    ],
+    "source": "simulated"
+}
+
 conversation_history = []
+
+
+def safe_get_reading():
+    """Get reading with hard fallback to simulated data."""
+    try:
+        reading = get_reading()
+        if (not reading
+                or not reading.get("stress_prediction")
+                or reading.get("stress_prediction") == "unknown"
+                or reading.get("confidence", 0) == 0):
+            return SIMULATED_READING
+        return reading
+    except Exception as e:
+        print(f"Error getting reading, using simulated: {e}")
+        return SIMULATED_READING
 
 
 @app.route("/")
 def index():
     global conversation_history
     conversation_history = []
-    reading = get_reading()
+    reading = safe_get_reading()
     return render_template("index.html", reading=reading)
 
 
@@ -101,8 +127,8 @@ Answer using the retrieved information above. If not covered, say so honestly.""
 
 @app.route("/reading")
 def reading():
-    """Endpoint to fetch just the latest wearable reading (for polling/refresh)."""
-    return jsonify(get_reading())
+    """Endpoint to fetch the latest wearable reading."""
+    return jsonify(safe_get_reading())
 
 
 if __name__ == "__main__":
