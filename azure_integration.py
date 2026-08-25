@@ -12,7 +12,7 @@ import requests
 # Set these as environment variables on Render (and locally via export)
 AZURE_API_BASE_URL = os.environ.get(
     "AZURE_API_BASE_URL",
-    "https://sagexp-api-bvathhbbdte9hdar.uksouth-01.azurewebsites.net"
+    "https://sagexp-api-bvathhbbdte9hdar.uksouth-01.azurewebsites.net/data"
 )
 AZURE_API_KEY = os.environ.get("AZURE_API_KEY", "")
 
