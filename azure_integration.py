@@ -39,7 +39,7 @@ def parse_azure_response(data):
     """
     Convert Audrey's raw JSON response into the format our frontend expects.
     NOTE: This assumes a structure based on what was discussed. Once real
-    data comes through, we may need to adjust field names to match exactly
+    data comes through, we may need to xxxxxxxxx===adjust field names to match exactly
     what Temmy's device actually sends.
     """
     try:
@@ -98,13 +98,15 @@ def get_live_reading(device_id=None, user_id=None):
         headers = {
             "x-api-key": AZURE_API_KEY
         }
+    
 
         response = requests.get(
-            f"{AZURE_API_BASE_URL}/data",
+            f"{AZURE_API_BASE_URL}",
             params=params,
-            headers=headers,
+            headers=headers,    
             timeout=5
         )
+        print(response)
 
         if response.status_code == 403:
             print(f"Azure API rejected the security token: {response.text}")
